@@ -1,0 +1,66 @@
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+change-template: "- $TITLE (#$NUMBER) @$AUTHOR"
+change-title-escapes: "<*_&"
+no-changes-template: "- No user-facing changes in this cycle."
+
+categories:
+  - title: "🚀 Added"
+    labels:
+      - feat
+      - feature
+      - enhancement
+      - added
+  - title: "🔧 Changed"
+    labels:
+      - change
+      - refactor
+      - perf
+      - build
+      - ci
+      - dependencies
+      - deps
+      - chore
+  - title: "🐛 Fixed"
+    labels:
+      - fix
+      - bug
+      - bugfix
+  - title: "🔒 Security"
+    labels:
+      - security
+  - title: "📝 Docs / Maintenance"
+    labels:
+      - docs
+      - maintenance
+
+exclude-labels:
+  - skip-release-notes
+  - "release:skip"
+
+version-resolver:
+  major:
+    labels:
+      - major
+      - breaking-change
+  minor:
+    labels:
+      - minor
+      - feat
+      - feature
+  patch:
+    labels:
+      - patch
+      - fix
+      - bug
+      - docs
+      - chore
+  default: patch
+
+template: |
+  ## Highlights
+
+  $CHANGES
+
+sort-by: merged_at
+sort-direction: descending

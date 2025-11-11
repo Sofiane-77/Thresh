@@ -1,0 +1,40 @@
+- name: Home
+  href: index.md
+- name: Getting started
+  items:
+    - name: Overview
+      href: articles/overview.md
+    - name: Package guidance
+      href: articles/package-guidance.md
+    - name: Quickstart
+      href: articles/quickstart.md
+    - name: Configuration
+      href: articles/configuration.md
+- name: Core guides
+  items:
+    - name: Endpoints
+      href: articles/endpoints.md
+    - name: Reactive usage
+      href: articles/reactive-usage.md
+    - name: Hosting integration
+      href: articles/hosting-integration.md
+    - name: Health checks
+      href: articles/health-checks.md
+    - name: Security model
+      href: articles/security-model.md
+    - name: Observability
+      href: articles/observability.md
+    - name: Production patterns
+      href: articles/production-patterns.md
+    - name: Testing patterns
+      href: articles/testing-patterns.md
+    - name: Troubleshooting
+      href: articles/troubleshooting.md
+- name: Maintainers
+  items:
+    - name: Manual validation (Windows/macOS)
+      href: articles/manual-validation.md
+    - name: Release process
+      href: articles/release-process.md
+- name: API
+  href: api/toc.yml

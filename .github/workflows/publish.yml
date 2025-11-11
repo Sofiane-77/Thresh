@@ -1,0 +1,59 @@
+name: publish
+
+on:
+  release:
+    types:
+      - published
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish-nuget:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Thresh.slnx
+
+      - name: Build
+        run: dotnet build Thresh.slnx -c Release -warnaserror
+
+      - name: Test
+        run: dotnet test Thresh.slnx -c Release --no-build
+
+      - name: Pack
+        run: dotnet pack Thresh.slnx -c Release --no-build -o ./artifacts/packages
+
+      # One-time setup on nuget.org: create a Trusted Publisher for this repository/workflow,
+      # then set repository variable NUGET_TRUSTED_PUBLISHER_PROFILE to the NuGet profile name.
+      - name: Login to NuGet.org (Trusted Publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_TRUSTED_PUBLISHER_PROFILE }}
+
+      - name: Publish packages to NuGet.org
+        shell: pwsh
+        run: |
+          $apiKey = "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
+          if ([string]::IsNullOrWhiteSpace($apiKey)) {
+            throw "NuGet Trusted Publishing login did not return a temporary API key. Verify nuget.org Trusted Publisher setup and NUGET_TRUSTED_PUBLISHER_PROFILE."
+          }
+
+          $packages = Get-ChildItem -Path "artifacts/packages/*.nupkg" | Where-Object { $_.Name -notlike "*.symbols.nupkg" }
+          if (-not $packages) {
+            throw "No .nupkg packages were found to publish."
+          }
+
+          foreach ($package in $packages) {
+            dotnet nuget push $package.FullName --source "https://api.nuget.org/v3/index.json" --api-key "$apiKey" --skip-duplicate
+          }

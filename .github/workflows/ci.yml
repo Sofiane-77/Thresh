@@ -1,0 +1,53 @@
+name: ci
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+jobs:
+  build-test-pack:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Thresh.slnx
+
+      - name: Build (Warnings as Errors)
+        run: dotnet build Thresh.slnx -c Release -warnaserror
+
+      - name: Test
+        run: dotnet test Thresh.slnx -c Release --no-build --results-directory ./artifacts/test-results --logger "trx;LogFileName=test-results.trx" --collect:"XPlat Code Coverage"
+
+      - name: Pack libraries
+        if: matrix.os == 'windows-latest'
+        run: dotnet pack Thresh.slnx -c Release --no-build -o ./artifacts
+
+      - name: Upload test results (TRX)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-test-results-trx-${{ matrix.os }}
+          path: artifacts/test-results/**/*.trx
+
+      - name: Upload coverage reports (Cobertura)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-test-coverage-cobertura-${{ matrix.os }}
+          path: artifacts/test-results/**/coverage.cobertura.xml
+
+      - name: Upload package artifacts (nupkg)
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-packages-nupkg
+          path: artifacts/*.nupkg

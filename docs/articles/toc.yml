@@ -1,0 +1,30 @@
+- name: Overview
+  href: overview.md
+- name: Package guidance
+  href: package-guidance.md
+- name: Quickstart
+  href: quickstart.md
+- name: Configuration
+  href: configuration.md
+- name: Endpoints
+  href: endpoints.md
+- name: Reactive usage
+  href: reactive-usage.md
+- name: Hosting integration
+  href: hosting-integration.md
+- name: Health checks
+  href: health-checks.md
+- name: Security model
+  href: security-model.md
+- name: Observability
+  href: observability.md
+- name: Production patterns
+  href: production-patterns.md
+- name: Testing patterns
+  href: testing-patterns.md
+- name: Troubleshooting
+  href: troubleshooting.md
+- name: Manual validation (Windows/macOS)
+  href: manual-validation.md
+- name: Release process
+  href: release-process.md

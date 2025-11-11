@@ -1,0 +1,38 @@
+{
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "..",
+          "files": [ "src/**.csproj" ]
+        }
+      ],
+      "dest": "api",
+      "disableGitFeatures": false,
+      "filter": "filter.yml"
+    }
+  ],
+    "build": {
+        "content": [
+            { "files": [ "toc.yml", "index.md", "articles/toc.yml", "articles/**.md" ] },
+            {
+                "files": [ "api/**.yml" ],
+                "dest": "api"
+            }
+        ],
+        "resource": [
+            { "files": [ "images/**" ] }
+        ],
+        "xrefService": [ "https://xref.docs.microsoft.com/query?uid={uid}" ],
+        "globalMetadata": {
+            "_appTitle": "Thresh",
+            "_appFaviconPath": "images/logo.png",
+            "_appLogoPath": "images/logo.png",
+            "_enableSearch": true,
+            "_forceSideToc": true
+        },
+        "template": "./templates/arcbook",
+        "markdownEngineName": "markdig",
+        "dest": "_site"
+    }
+}

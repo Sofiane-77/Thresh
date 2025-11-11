@@ -1,0 +1,34 @@
+<Project>
+    <PropertyGroup>
+        <Authors>Sofiane-77</Authors>
+        <Company>Thresh Contributors</Company>
+        <PackageProjectUrl>https://github.com/Sofiane-77/Thresh</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/Sofiane-77/Thresh</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageIcon>icon-256.png</PackageIcon>
+        <PackageTags>lcu;league-client;dotnet;thresh</PackageTags>
+        <Description>Low-level, DI-first .NET infrastructure for League Client API (LCU) HTTP and event-stream integration.</Description>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+        <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+        <GenerateDocumentationFile Condition="'$(IsPackable)' == 'true'">true</GenerateDocumentationFile>
+    </PropertyGroup>
+
+    <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)README.md')">
+        <None Include="$(MSBuildThisFileDirectory)README.md"
+              Link="README.md"
+              Pack="true"
+              PackagePath="/" />
+    </ItemGroup>
+	
+	<ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)pack\icon-256.png')">
+	  <None Include="$(MSBuildThisFileDirectory)pack\icon-256.png"
+			Link="icon-256.png"
+			Pack="true"
+			PackagePath="/" />
+	</ItemGroup>
+</Project>

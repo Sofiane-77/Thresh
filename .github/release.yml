@@ -1,0 +1,34 @@
+changelog:
+  exclude:
+    labels:
+      - skip-release-notes
+      - "release:skip"
+  categories:
+    - title: "🚀 Added"
+      labels:
+        - feat
+        - feature
+        - enhancement
+        - added
+    - title: "🔧 Changed"
+      labels:
+        - change
+        - refactor
+        - perf
+        - build
+        - ci
+        - dependencies
+        - deps
+        - chore
+    - title: "🐛 Fixed"
+      labels:
+        - fix
+        - bug
+        - bugfix
+    - title: "🔒 Security"
+      labels:
+        - security
+    - title: "📝 Docs / Maintenance"
+      labels:
+        - docs
+        - maintenance

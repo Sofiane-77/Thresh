@@ -1,0 +1,8 @@
+apiRules:
+  - exclude:
+      uidRegex: '^Thresh\.Core(\.|$)'
+      type: Namespace
+      reason: "Hide runtime implementation internals; prioritize public abstractions in API docs."
+  - include:
+      uidRegex: '^Thresh\.Abstractions(\.|$)'
+      type: Namespace
