@@ -4,10 +4,20 @@ on:
   release:
     types:
       - published
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to attach package assets to (for manual runs)
+        required: false
+        type: string
+      attach_release_assets:
+        description: Attach .nupkg/.snupkg and SHA256SUMS to a GitHub Release
+        required: false
+        default: false
+        type: boolean
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 jobs:
@@ -31,7 +41,24 @@ jobs:
         run: dotnet test Thresh.slnx -c Release --no-build
 
       - name: Pack
-        run: dotnet pack Thresh.slnx -c Release --no-build -o ./artifacts/packages
+        run: dotnet pack Thresh.slnx -c Release --no-build -o ./artifacts/packages -p:IncludeSymbols=true -p:SymbolPackageFormat=snupkg
+
+      - name: Generate SHA256 checksums
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $packages = Get-ChildItem -Path 'artifacts/packages' -File | Where-Object { $_.Extension -in '.nupkg', '.snupkg' }
+          if (-not $packages) {
+            throw 'No .nupkg/.snupkg packages were found to checksum.'
+          }
+
+          $checksums = foreach ($package in $packages | Sort-Object Name) {
+            $hash = (Get-FileHash -Path $package.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($package.Name)"
+          }
+
+          $checksumsPath = Join-Path 'artifacts/packages' 'SHA256SUMS'
+          Set-Content -Path $checksumsPath -Value $checksums -Encoding utf8
 
       # One-time setup on nuget.org: create a Trusted Publisher for this repository/workflow,
       # then set repository variable NUGET_TRUSTED_PUBLISHER_PROFILE to the NuGet profile name.
@@ -57,3 +84,13 @@ jobs:
           foreach ($package in $packages) {
             dotnet nuget push $package.FullName --source "https://api.nuget.org/v3/index.json" --api-key "$apiKey" --skip-duplicate
           }
+
+      - name: Attach package assets to GitHub Release
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.attach_release_assets && inputs.tag != '')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
+          files: |
+            artifacts/packages/*.nupkg
+            artifacts/packages/*.snupkg
+            artifacts/packages/SHA256SUMS
